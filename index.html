@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusDeck — Indore Student Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .fade-in { animation: fadeIn 0.2s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">C</div>
+        <div>
+          <h1 class="font-bold text-slate-900 leading-tight text-base sm:text-lg">CampusDeck</h1>
+          <p class="text-[11px] text-slate-500 leading-none">Indore Edition · Early Preview</p>
+        </div>
+      </div>
+
+      <div id="nav-user-area" class="flex items-center gap-2"></div>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm"></div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- LOGIN / ROLE SELECTOR VIEW -->
+    <section id="view-login" class="fade-in max-w-4xl mx-auto py-6">
+      <div class="text-center mb-8">
+        <span class="inline-block bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          One Portal · Separate Role Dashboards
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          Admissions, Fests & Student Life in Indore
+        </h2>
+        <p class="text-slate-600 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
+          Choose a role below to preview the portal. Students, Colleges, and Admin each get their own isolated dashboard from this single link.
+        </p>
+        <p class="text-xs text-slate-500 mt-2">
+          Inquiries Desk: <span class="font-semibold text-slate-700">campusdeck.admissions@gmail.com</span>
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <!-- Student Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-4">S</div>
+            <h3 class="font-bold text-lg text-slate-900">Student Portal</h3>
+            <p class="text-sm text-slate-600 mt-1.5">
+              Fill your Universal Profile once, see auto-matched Indore colleges, apply in 1 click, book fest/event tickets, and browse PGs.
+            </p>
+          </div>
+          <button onclick="loginAs('student')" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+            Enter as Student
+          </button>
+        </div>
+
+        <!-- College Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-4">C</div>
+            <h3 class="font-bold text-lg text-slate-900">College Dashboard</h3>
+            <p class="text-sm text-slate-600 mt-1.5">
+              Manage available seats & category cutoffs (General/OBC/SC/ST), view only your college's matched applicants, and post events.
+            </p>
+            <label class="block text-xs font-medium text-slate-500 mt-4 mb-1">Select Demo College</label>
+            <select id="login-college-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
+          </div>
+          <button onclick="loginAs('college')" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+            Enter College Dashboard
+          </button>
+        </div>
+
+        <!-- Admin Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold mb-4">A</div>
+            <h3 class="font-bold text-lg text-slate-900">Admin Desk (You)</h3>
+            <p class="text-sm text-slate-600 mt-1.5">
+              View all student inquiries across Indore, copy clean emails for manual forwarding from Gmail, and manage colleges & events.
+            </p>
+          </div>
+          <button onclick="loginAs('admin')" class="mt-6 w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+            Enter Admin Command Center
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT PORTAL VIEW -->
+    <section id="view-student" class="hidden fade-in space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Student Portal</h2>
+          <p class="text-sm text-slate-500">Auto-matching colleges, events & essentials for Indore, MP</p>
+        </div>
+        <div class="flex gap-2 bg-white border border-slate-200 p-1 rounded-xl">
+          <button onclick="switchStudentTab('admissions')" id="st-tab-admissions" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Admissions</button>
+          <button onclick="switchStudentTab('events')" id="st-tab-events" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Events & Tickets</button>
+          <button onclick="switchStudentTab('essentials')" id="st-tab-essentials" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">PGs & Daily</button>
+        </div>
+      </div>
+
+      <!-- Student Admissions Tab -->
+      <div id="student-panel-admissions" class="grid lg:grid-cols-3 gap-6">
+        <!-- Universal Profile -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
+          <h3 class="font-bold text-slate-900 mb-1">Universal Common Profile</h3>
+          <p class="text-xs text-slate-500 mb-4">Fill once — automatically matches college cutoffs & sends inquiry to <span class="font-medium">campusdeck.admissions@gmail.com</span></p>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+              <input id="prof-name" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">12th Score (%)</label>
+                <input id="prof-score" type="number" min="35" max="100" step="0.1" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+                <select id="prof-category" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
+                  <option value="General">General</option>
+                  <option value="OBC">OBC</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="EWS">EWS</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Gender</label>
+                <select id="prof-gender" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">MP Domicile?</label>
+                <select id="prof-domicile" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white">
+                  <option value="Yes">Yes (MP)</option>
+                  <option value="No">No (Other State)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Target Course / Stream</label>
+              <select id="prof-course" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                <option value="B.Tech CS / IT">B.Tech CS / IT</option>
+                <option value="BBA / Management">BBA / Management</option>
+                <option value="BCA / Data Science">BCA / Data Science</option>
+                <option value="B.Com (Hons)">B.Com (Hons)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+                <input id="prof-phone" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="98XXXXXXXX" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                <input id="prof-email" type="email" class="w-full border border-slate-300 rounded-lg px-3 py-2" placeholder="you@gmail.com" />
+              </div>
+            </div>
+            <button onclick="saveStudentProfile()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+              Save & Refresh Matches
+            </button>
+          </div>
+        </div>
+
+        <!-- Matched Colleges List -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 text-xs text-indigo-800 flex items-center justify-between gap-2">
+            <span>Showing Indore colleges evaluated against your <strong>12th %</strong>, <strong>Category</strong>, and <strong>MP Domicile</strong>.</span>
+            <span class="font-semibold shrink-0" id="student-match-count">0 Matched</span>
+          </div>
+          <div id="student-colleges-list" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Student Events Tab -->
+      <div id="student-panel-events" class="hidden space-y-4">
+        <div class="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3 text-sm text-emerald-800">
+          <strong>Group Perk:</strong> Book <strong>5 or more tickets</strong> on any paid event to unlock an automatic <strong>10% bulk discount</strong>.
+        </div>
+        <div id="student-events-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Student Essentials Tab -->
+      <div id="student-panel-essentials" class="hidden grid md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wide">PG & Hostels</span>
+          <h3 class="font-bold text-lg mt-1">Near Vijay Nagar & Bhawarkua</h3>
+          <p class="text-sm text-slate-600 mt-1">Verified student PGs with Wi-Fi, tiffin, and zero brokerage options.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            <li class="p-2.5 bg-slate-50 rounded-lg flex justify-between"><span>Scholar's Nest (Boys)</span><span class="font-semibold">₹6,500/mo</span></li>
+            <li class="p-2.5 bg-slate-50 rounded-lg flex justify-between"><span>Indore Hive (Girls)</span><span class="font-semibold">₹7,200/mo</span></li>
+            <li class="p-2.5 bg-slate-50 rounded-lg flex justify-between"><span>AB Road Co-Living</span><span class="font-semibold">₹8,000/mo</span></li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wide">Study Vault</span>
+          <h3 class="font-bold text-lg mt-1">PYQs & Exam Notes</h3>
+          <p class="text-sm text-slate-600 mt-1">Previous year question papers for RGPV & DAVV semester exams.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            <li class="p-2.5 bg-slate-50 rounded-lg">B.Tech 1st Year Engg. Maths PYQ</li>
+            <li class="p-2.5 bg-slate-50 rounded-lg">BBA Business Law Quick Notes</li>
+            <li class="p-2.5 bg-slate-50 rounded-lg">DAVV B.Com 2025 Solved Set</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-xs font-semibold text-amber-600 uppercase tracking-wide">Pocket Money</span>
+          <h3 class="font-bold text-lg mt-1">Campus Gigs & Internships</h3>
+          <p class="text-sm text-slate-600 mt-1">Weekend event crew, campus ambassadors, and local startup internships.</p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            <li class="p-2.5 bg-slate-50 rounded-lg flex justify-between"><span>Fest Promo Ambassador</span><span class="font-semibold">₹2,000 + Pass</span></li>
+            <li class="p-2.5 bg-slate-50 rounded-lg flex justify-between"><span>Weekend Event Volunteer</span><span class="font-semibold">₹600/day</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLEGE DASHBOARD VIEW -->
+    <section id="view-college" class="hidden fade-in space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900" id="col-dash-name">College Dashboard</h2>
+          <p class="text-sm text-slate-500">Isolated view — students and other colleges cannot see this dashboard.</p>
+        </div>
+        <div class="flex gap-2 bg-white border border-slate-200 p-1 rounded-xl">
+          <button onclick="switchCollegeTab('applicants')" id="col-tab-applicants" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white">Applicants & Criteria</button>
+          <button onclick="switchCollegeTab('post-event')" id="col-tab-post-event" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Post Event / Fest</button>
+        </div>
+      </div>
+
+      <!-- College KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="col-kpis"></div>
+
+      <!-- College Applicants Panel -->
+      <div id="college-panel-applicants" class="grid lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit space-y-4">
+          <h3 class="font-bold text-slate-900">Admission Cutoff Criteria</h3>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Total Seats Available</label>
+              <input id="col-seats" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">General Cutoff %</label>
+                <input id="col-cut-gen" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">OBC Cutoff %</label>
+                <input id="col-cut-obc" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">SC Cutoff %</label>
+                <input id="col-cut-sc" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">ST Cutoff %</label>
+                <input id="col-cut-st" type="number" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+            </div>
+            <button onclick="saveCollegeCriteria()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">
+              Update Cutoffs & Re-evaluate
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-slate-900">Matched Applicants for Your College</h3>
+            <select id="col-filter-cat" onchange="renderCollegeDashboard()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <option value="ALL">All Categories</option>
+              <option value="General">General</option>
+              <option value="OBC">OBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="EWS">EWS</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <th class="py-2 pr-3">Student</th>
+                <th class="py-2 pr-3">12th %</th>
+                <th class="py-2 pr-3">Category</th>
+                <th class="py-2 pr-3">Gender</th>
+                <th class="py-2 pr-3">Status</th>
+                <th class="py-2">Contact</th>
+              </tr>
+            </thead>
+            <tbody id="col-applicants-table" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- College Post Event Panel -->
+      <div id="college-panel-post-event" class="hidden max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h3 class="font-bold text-lg text-slate-900">Publish Open Event Across All Students</h3>
+        <p class="text-xs text-slate-500">Post your college fest, open campus interview, sports meet, expo, or workshop. It appears immediately on the Student Events tab.</p>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Event Title</label>
+            <input id="ev-title" type="text" placeholder="e.g. Indore TechFest 2027" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <select id="ev-cat" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+              <option>College Fest</option>
+              <option>Open Campus Interview</option>
+              <option>Sports Event</option>
+              <option>Workshop / Expo</option>
+              <option>Concert / Open Mic</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input id="ev-date" type="date" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Venue</label>
+            <input id="ev-venue" type="text" placeholder="e.g. Campus Auditorium, Indore" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Ticket Price (₹, 0 = Free)</label>
+            <input id="ev-price" type="number" min="0" value="199" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <button onclick="publishEvent()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+          Publish Event Live
+        </button>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Admin Command Center</h2>
+        <p class="text-sm text-slate-500">
+          Master overview of all students, colleges & manual forwarding queue for
+          <span class="font-semibold text-slate-700">campusdeck.admissions@gmail.com</span>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="admin-kpis"></div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+        <h3 class="font-bold text-slate-900 mb-3">All Student Inquiries (Manual Gmail Forwarding Queue)</h3>
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+              <th class="py-2 pr-3">Date</th>
+              <th class="py-2 pr-3">Student</th>
+              <th class="py-2 pr-3">Score / Cat</th>
+              <th class="py-2 pr-3">College</th>
+              <th class="py-2 pr-3">Match</th>
+              <th class="py-2">Gmail Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-inquiries-table" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span>CampusDeck (Indore Edition) · Interactive Prototype (data stored in browser localStorage)</span>
+      <span>Contact: <strong class="text-slate-700">campusdeck.admissions@gmail.com</strong></span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'campusdeck_indore_v2';
+
+    const DEFAULT_STATE = {
+      studentProfile: {
+        name: 'Aarav Verma',
+        score: 78.5,
+        category: 'General',
+        gender: 'Male',
+        domicile: 'Yes',
+        course: 'B.Tech CS / IT',
+        phone: '9826012345',
+        email: 'aarav.verma@example.com'
+      },
+      colleges: [
+        { id: 'sgsits', name: 'SGSITS Indore', area: 'Park Road', seats: 120, fees: '₹95,000/yr', status: 'Direct Inquiry Sent', email: 'admissions@sgsits.ac.in', cutoffs: { General: 85, OBC: 78, SC: 68, ST: 60, EWS: 82, Others: 75 } },
+        { id: 'acropolis', name: 'Acropolis Institute (AITR)', area: 'Manglia Square', seats: 180, fees: '₹1,05,000/yr', status: 'Direct Inquiry Sent', email: 'admission@acropolis.in', cutoffs: { General: 70, OBC: 62, SC: 55, ST: 50, EWS: 66, Others: 60 } },
+        { id: 'medicaps', name: 'Medicaps University', area: 'Pigamber, AB Road', seats: 240, fees: '₹1,45,000/yr', status: 'Verified Partner', email: 'admissions@medicaps.ac.in', cutoffs: { General: 65, OBC: 58, SC: 50, ST: 45, EWS: 62, Others: 55 } },
+        { id: 'ips', name: 'IPS Academy', area: 'Rajendra Nagar', seats: 200, fees: '₹98,000/yr', status: 'Direct Inquiry Sent', email: 'admissions@ipsacademy.org', cutoffs: { General: 60, OBC: 52, SC: 45, ST: 40, EWS: 56, Others: 50 } },
+        { id: 'piemr', name: 'Prestige Institute (PIEMR)', area: 'Vijay Nagar', seats: 150, fees: '₹1,10,000/yr', status: 'Direct Inquiry Sent', email: 'admissions@piemr.edu.in', cutoffs: { General: 62, OBC: 55, SC: 48, ST: 42, EWS: 58, Others: 52 } }
+      ],
+      applications: [
+        { id: 'INQ-101', date: '2026-12-26', collegeId: 'medicaps', studentName: 'Priya Tiwari', score: 84.2, category: 'General', gender: 'Female', domicile: 'Yes', course: 'B.Tech CS / IT', phone: '9893011223', email: 'priya.t@example.com' },
+        { id: 'INQ-102', date: '2026-12-27', collegeId: 'acropolis', studentName: 'Rohan Malviya', score: 66.0, category: 'OBC', gender: 'Male', domicile: 'Yes', course: 'BCA / Data Science', phone: '9755099881', email: 'rohan.m@example.com' }
+      ],
+      events: [
+        { id: 'ev1', title: 'Indore Youth Cultural Fest', category: 'College Fest', date: '2027-01-18', venue: 'Bhawarkua Grounds, Indore', price: 249, organizer: 'Medicaps University' },
+        { id: 'ev2', title: 'MP Open Campus IT Drive', category: 'Open Campus Interview', date: '2027-01-24', venue: 'Acropolis Auditorium', price: 0, organizer: 'Acropolis Institute (AITR)' },
+        { id: 'ev3', title: 'Chappan Acoustic Open Mic', category: 'Concert / Open Mic', date: '2027-01-30', venue: 'Vijay Nagar Amphitheatre', price: 149, organizer: 'Indore Indie Collective' }
+      ]
+    };
+
+    let state = loadState();
+    let currentRole = null;
+    let currentCollegeId = 'medicaps';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function getCutoff(college, category) {
+      return (college.cutoffs && college.cutoffs[category] !== undefined) ? Number(college.cutoffs[category]) : 60;
+    }
+
+    function isEligible(college, student) {
+      const minScore = getCutoff(college, student.category);
+      const effectiveMin = student.domicile === 'Yes' ? minScore : minScore + 5;
+      return { eligible: Number(student.score) >= effectiveMin, required: effectiveMin };
+    }
+
+    function init() {
+      const sel = document.getElementById('login-college-select');
+      sel.innerHTML = state.colleges.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      showView('login');
+    }
+
+    function showView(viewName) {
+      ['login', 'student', 'college', 'admin'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+      });
+      const navArea = document.getElementById('nav-user-area');
+      if (viewName === 'login') {
+        navArea.innerHTML = `<span class="text-xs text-slate-500 hidden sm:inline">Single Sign-On Demo</span>`;
+      } else {
+        const label = viewName === 'student' ? 'Student' : viewName === 'college' ? state.colleges.find(c => c.id === currentCollegeId)?.name : 'Admin Desk';
+        navArea.innerHTML = `
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${label}</span>
+          <button onclick="logout()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Log out</button>
+        `;
+      }
+    }
+
+    function loginAs(role) {
+      currentRole = role;
+      if (role === 'student') {
+        loadStudentForm();
+        renderStudentView();
+        showView('student');
+      } else if (role === 'college') {
+        currentCollegeId = document.getElementById('login-college-select').value;
+        loadCollegeForm();
+        renderCollegeDashboard();
+        showView('college');
+      } else if (role === 'admin') {
+        renderAdminDashboard();
+        showView('admin');
+      }
+    }
+
+    function logout() {
+      currentRole = null;
+      showView('login');
+    }
+
+    // STUDENT
+    function switchStudentTab(tab) {
+      ['admissions', 'events', 'essentials'].forEach(t => {
+        document.getElementById('student-panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('st-tab-' + t);
+        if (t === tab) {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function loadStudentForm() {
+      const p = state.studentProfile;
+      document.getElementById('prof-name').value = p.name;
+      document.getElementById('prof-score').value = p.score;
+      document.getElementById('prof-category').value = p.category;
+      document.getElementById('prof-gender').value = p.gender;
+      document.getElementById('prof-domicile').value = p.domicile;
+      document.getElementById('prof-course').value = p.course;
+      document.getElementById('prof-phone').value = p.phone;
+      document.getElementById('prof-email').value = p.email;
+    }
+
+    function saveStudentProfile() {
+      state.studentProfile = {
+        name: document.getElementById('prof-name').value.trim() || 'Student',
+        score: parseFloat(document.getElementById('prof-score').value) || 0,
+        category: document.getElementById('prof-category').value,
+        gender: document.getElementById('prof-gender').value,
+        domicile: document.getElementById('prof-domicile').value,
+        course: document.getElementById('prof-course').value,
+        phone: document.getElementById('prof-phone').value.trim(),
+        email: document.getElementById('prof-email').value.trim()
+      };
+      saveState();
+      renderStudentView();
+      toast('Profile saved — Indore college matches updated.');
+    }
+
+    function applyToCollege(collegeId) {
+      const p = state.studentProfile;
+      const already = state.applications.some(a => a.collegeId === collegeId && a.email === p.email);
+      if (already) {
+        toast('You already applied to this college.');
+        return;
+      }
+      const newApp = {
+        id: 'INQ-' + Math.floor(100 + Math.random() * 900),
+        date: new Date().toISOString().slice(0, 10),
+        collegeId,
+        studentName: p.name,
+        score: p.score,
+        category: p.category,
+        gender: p.gender,
+        domicile: p.domicile,
+        course: p.course,
+        phone: p.phone,
+        email: p.email
+      };
+      state.applications.unshift(newApp);
+      saveState();
+      renderStudentView();
+      toast('Inquiry logged for campusdeck.admissions@gmail.com!');
+    }
+
+    function bookEvent(evId) {
+      const qtyInput = document.getElementById('qty-' + evId);
+      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const ev = state.events.find(e => e.id === evId);
+      if (!ev) return;
+      const subtotal = ev.price * qty;
+      const discount = qty >= 5 && ev.price > 0 ? Math.round(subtotal * 0.1) : 0;
+      const total = subtotal - discount;
+      toast(`Booked ${qty} pass(es) for ${ev.title} — Total: ₹${total}${discount ? ' (10% group discount applied!)' : ''}`);
+    }
+
+    function renderStudentView() {
+      const p = state.studentProfile;
+      let matchCount = 0;
+      const colHtml = state.colleges.map(c => {
+        const res = isEligible(c, p);
+        if (res.eligible) matchCount++;
+        const applied = state.applications.some(a => a.collegeId === c.id && a.email === p.email);
+        const badge = res.eligible
+          ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Auto-Matched (Req: ${res.required}%)</span>`
+          : `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">Below Cutoff (Req: ${res.required}%)</span>`;
+        const partnerBadge = c.status === 'Verified Partner'
+          ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700">Verified Partner</span>`
+          : `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Direct Inquiry Sent</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="font-bold text-slate-900 text-base">${c.name}</h4>
+                ${partnerBadge}
+              </div>
+              <p class="text-xs text-slate-500">${c.area}, Indore · ${c.seats} seats · Est. ${c.fees}</p>
+              <div class="pt-1">${badge}</div>
+            </div>
+            <button onclick="applyToCollege('${c.id}')" ${applied ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition ${applied ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+              ${applied ? 'Applied ✓' : '1-Click Apply'}
+            </button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('student-colleges-list').innerHTML = colHtml;
+      document.getElementById('student-match-count').textContent = `${matchCount} of ${state.colleges.length} Matched`;
+
+      const evHtml = state.events.map(ev => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${ev.category}</span>
+              <span class="text-sm font-bold text-slate-900">${ev.price === 0 ? 'FREE' : '₹' + ev.price}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">${ev.title}</h4>
+            <p class="text-xs text-slate-500 mt-1">${ev.date} · ${ev.venue}</p>
+            <p class="text-xs text-slate-400 mt-1">By ${ev.organizer}</p>
+          </div>
+          <div class="mt-4 flex items-center gap-2">
+            <input id="qty-${ev.id}" type="number" min="1" max="20" value="1" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-sm text-center" />
+            <button onclick="bookEvent('${ev.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-1.5 rounded-lg text-sm">
+              ${ev.price === 0 ? 'Register' : 'Book Passes'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('student-events-list').innerHTML = evHtml;
+    }
+
+    // COLLEGE
+    function switchCollegeTab(tab) {
+      ['applicants', 'post-event'].forEach(t => {
+        document.getElementById('college-panel-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('col-tab-' + t);
+        btn.className = t === tab
+          ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
+          : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100';
+      });
+    }
+
+    function loadCollegeForm() {
+      const c = state.colleges.find(x => x.id === currentCollegeId);
+      document.getElementById('col-dash-name').textContent = c.name + ' Dashboard';
+      document.getElementById('col-seats').value = c.seats;
+      document.getElementById('col-cut-gen').value = c.cutoffs.General;
+      document.getElementById('col-cut-obc').value = c.cutoffs.OBC;
+      document.getElementById('col-cut-sc').value = c.cutoffs.SC;
+      document.getElementById('col-cut-st').value = c.cutoffs.ST;
+    }
+
+    function saveCollegeCriteria() {
+      const c = state.colleges.find(x => x.id === currentCollegeId);
+      c.seats = parseInt(document.getElementById('col-seats').value, 10) || c.seats;
+      c.cutoffs.General = parseFloat(document.getElementById('col-cut-gen').value) || 0;
+      c.cutoffs.OBC = parseFloat(document.getElementById('col-cut-obc').value) || 0;
+      c.cutoffs.SC = parseFloat(document.getElementById('col-cut-sc').value) || 0;
+      c.cutoffs.ST = parseFloat(document.getElementById('col-cut-st').value) || 0;
+      saveState();
+      renderCollegeDashboard();
+      toast('Cutoffs saved and applicants re-evaluated.');
+    }
+
+    function renderCollegeDashboard() {
+      const c = state.colleges.find(x => x.id === currentCollegeId);
+      const apps = state.applications.filter(a => a.collegeId === currentCollegeId);
+      const catFilter = document.getElementById('col-filter-cat').value;
+      const filtered = catFilter === 'ALL' ? apps : apps.filter(a => a.category === catFilter);
+      const matchedCount = apps.filter(a => isEligible(c, a).eligible).length;
+
+      document.getElementById('col-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Total Seats</p><p class="text-2xl font-bold mt-1">${c.seats}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Applications</p><p class="text-2xl font-bold mt-1 text-indigo-600">${apps.length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Eligible Matches</p><p class="text-2xl font-bold mt-1 text-emerald-600">${matchedCount}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">General Cutoff</p><p class="text-2xl font-bold mt-1">${c.cutoffs.General}%</p></div>
+      `;
+
+      const tbody = document.getElementById('col-applicants-table');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No applications yet matching this filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(a => {
+        const res = isEligible(c, a);
+        return `
+          <tr>
+            <td class="py-3 pr-3 font-medium text-slate-900">${a.studentName}<div class="text-xs text-slate-500 font-normal">${a.course}</div></td>
+            <td class="py-3 pr-3">${a.score}%</td>
+            <td class="py-3 pr-3">${a.category}</td>
+            <td class="py-3 pr-3">${a.gender}</td>
+            <td class="py-3 pr-3">${res.eligible ? '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Eligible</span>' : '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Below</span>'}</td>
+            <td class="py-3 text-xs text-slate-600">${a.phone}<br>${a.email}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function publishEvent() {
+      const c = state.colleges.find(x => x.id === currentCollegeId);
+      const title = document.getElementById('ev-title').value.trim();
+      if (!title) { toast('Please enter an event title.'); return; }
+      state.events.unshift({
+        id: 'ev-' + Date.now(),
+        title,
+        category: document.getElementById('ev-cat').value,
+        date: document.getElementById('ev-date').value || '2027-02-10',
+        venue: document.getElementById('ev-venue').value.trim() || c.name,
+        price: parseInt(document.getElementById('ev-price').value, 10) || 0,
+        organizer: c.name
+      });
+      saveState();
+      document.getElementById('ev-title').value = '';
+      toast('Event published live to all students!');
+    }
+
+    // ADMIN
+    function copyForwardEmail(appId) {
+      const a = state.applications.find(x => x.id === appId);
+      const c = state.colleges.find(x => x.id === a.collegeId);
+      const text = `To: ${c.email}\nSubject: New Student Inquiry: ${a.course} (${a.score}%, ${a.category}) – CampusDeck Indore\n\nHello ${c.name} Admissions Team,\n\nYou have received a new student inquiry via CampusDeck Indore.\n\nStudent: ${a.studentName}\n12th Score: ${a.score}%\nCategory: ${a.category} | Gender: ${a.gender} | MP Domicile: ${a.domicile}\nCourse: ${a.course}\nPhone: ${a.phone}\nEmail: ${a.email}\n\nBest regards,\nCampusDeck Admissions Desk\ncampusdeck.admissions@gmail.com`;
+      navigator.clipboard.writeText(text).then(() => {
+        toast('Copied clean forwarding email for Gmail!');
+      }).catch(() => {
+        toast('Copy failed — please copy manually.');
+      });
+    }
+
+    function renderAdminDashboard() {
+      document.getElementById('admin-kpis').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Indore Colleges</p><p class="text-2xl font-bold mt-1">${state.colleges.length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Total Inquiries</p><p class="text-2xl font-bold mt-1 text-indigo-600">${state.applications.length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Active Events</p><p class="text-2xl font-bold mt-1 text-emerald-600">${state.events.length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Inbox</p><p class="text-xs font-semibold mt-2 break-all text-slate-700">campusdeck.admissions@gmail.com</p></div>
+      `;
+
+      const tbody = document.getElementById('admin-inquiries-table');
+      tbody.innerHTML = state.applications.map(a => {
+        const c = state.colleges.find(x => x.id === a.collegeId);
+        const res = isEligible(c, a);
+        return `
+          <tr>
+            <td class="py-3 pr-3 text-xs text-slate-500">${a.date}</td>
+            <td class="py-3 pr-3 font-medium">${a.studentName}<div class="text-xs text-slate-500 font-normal">${a.phone} · ${a.email}</div></td>
+            <td class="py-3 pr-3">${a.score}% · ${a.category}</td>
+            <td class="py-3 pr-3">${c.name}</td>
+            <td class="py-3 pr-3">${res.eligible ? '<span class="text-xs font-semibold text-emerald-700">Matched</span>' : '<span class="text-xs font-semibold text-rose-700">Below</span>'}</td>
+            <td class="py-3">
+              <button onclick="copyForwardEmail('${a.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white">
+                Copy Email for Gmail
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    init();
+  </script>
+</body>
+</html>
