@@ -15,95 +15,69 @@
 
   <!-- TOP NAVBAR -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">C</div>
         <div>
           <h1 class="font-bold text-slate-900 leading-tight text-base sm:text-lg">CampusDeck</h1>
-          <p class="text-[11px] text-slate-500 leading-none">Indore Edition · Early Preview</p>
+          <p class="text-[11px] text-slate-500 leading-none">Indore Edition · Admissions & Campus Life</p>
         </div>
       </div>
 
-      <div id="nav-user-area" class="flex items-center gap-2"></div>
+      <div id="nav-user-area" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+
+    <!-- ADMIN-ONLY VIEW SWITCHER (Hidden from Students & Colleges) -->
+    <div id="admin-switcher-bar" class="hidden bg-slate-900 text-white border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-semibold text-amber-400">Admin Mode Active — Full Access</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="adminSwitchTo('admin')" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 font-medium">Admin Desk</button>
+          <button onclick="adminSwitchTo('student')" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 font-medium">View Student Portal</button>
+          <select id="admin-college-jump" class="bg-slate-800 border border-slate-600 text-white rounded px-2 py-1 text-xs"></select>
+          <button onclick="adminSwitchTo('college')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-medium">View College</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg max-w-sm"></div>
 
+  <!-- PARTNER / ADMIN LOGIN MODAL -->
+  <div id="login-modal" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Partner / Admin Sign In</h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Authorized colleges and CampusDeck administrators only.</p>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Registered Email</label>
+          <input id="auth-email" type="email" placeholder="name@college.edu.in" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Passcode</label>
+          <input id="auth-pass" type="password" placeholder="Enter passcode" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <p id="auth-error" class="text-xs text-rose-600 hidden"></p>
+        <button onclick="handlePartnerLogin()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+          Sign In
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MAIN CONTAINER -->
   <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
 
-    <!-- LOGIN / ROLE SELECTOR VIEW -->
-    <section id="view-login" class="fade-in max-w-4xl mx-auto py-6">
-      <div class="text-center mb-8">
-        <span class="inline-block bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full mb-3">
-          One Portal · Separate Role Dashboards
-        </span>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Admissions, Fests & Student Life in Indore
-        </h2>
-        <p class="text-slate-600 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
-          Choose a role below to preview the portal. Students, Colleges, and Admin each get their own isolated dashboard from this single link.
-        </p>
-        <p class="text-xs text-slate-500 mt-2">
-          Inquiries Desk: <span class="font-semibold text-slate-700">campusdeck.admissions@gmail.com</span>
-        </p>
-      </div>
-
-      <div class="grid md:grid-cols-3 gap-5">
-        <!-- Student Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-4">S</div>
-            <h3 class="font-bold text-lg text-slate-900">Student Portal</h3>
-            <p class="text-sm text-slate-600 mt-1.5">
-              Fill your Universal Profile once, see auto-matched Indore colleges, apply in 1 click, book fest/event tickets, and browse PGs.
-            </p>
-          </div>
-          <button onclick="loginAs('student')" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-            Enter as Student
-          </button>
-        </div>
-
-        <!-- College Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-4">C</div>
-            <h3 class="font-bold text-lg text-slate-900">College Dashboard</h3>
-            <p class="text-sm text-slate-600 mt-1.5">
-              Manage available seats & category cutoffs (General/OBC/SC/ST), view only your college's matched applicants, and post events.
-            </p>
-            <label class="block text-xs font-medium text-slate-500 mt-4 mb-1">Select Demo College</label>
-            <select id="login-college-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></select>
-          </div>
-          <button onclick="loginAs('college')" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-            Enter College Dashboard
-          </button>
-        </div>
-
-        <!-- Admin Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-          <div>
-            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold mb-4">A</div>
-            <h3 class="font-bold text-lg text-slate-900">Admin Desk (You)</h3>
-            <p class="text-sm text-slate-600 mt-1.5">
-              View all student inquiries across Indore, copy clean emails for manual forwarding from Gmail, and manage colleges & events.
-            </p>
-          </div>
-          <button onclick="loginAs('admin')" class="mt-6 w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-            Enter Admin Command Center
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- STUDENT PORTAL VIEW -->
-    <section id="view-student" class="hidden fade-in space-y-6">
+    <!-- STUDENT PORTAL VIEW (Default Public View) -->
+    <section id="view-student" class="fade-in space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-slate-900">Student Portal</h2>
-          <p class="text-sm text-slate-500">Auto-matching colleges, events & essentials for Indore, MP</p>
+          <h2 class="text-2xl font-bold text-slate-900">Indore Student Portal</h2>
+          <p class="text-sm text-slate-500">Auto-matching colleges, campus fests, events & essentials</p>
         </div>
         <div class="flex gap-2 bg-white border border-slate-200 p-1 rounded-xl">
           <button onclick="switchStudentTab('admissions')" id="st-tab-admissions" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Admissions</button>
@@ -114,10 +88,9 @@
 
       <!-- Student Admissions Tab -->
       <div id="student-panel-admissions" class="grid lg:grid-cols-3 gap-6">
-        <!-- Universal Profile -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit">
           <h3 class="font-bold text-slate-900 mb-1">Universal Common Profile</h3>
-          <p class="text-xs text-slate-500 mb-4">Fill once — automatically matches college cutoffs & sends inquiry to <span class="font-medium">campusdeck.admissions@gmail.com</span></p>
+          <p class="text-xs text-slate-500 mb-4">Fill once — automatically matches Indore college cutoffs & sends inquiry to <span class="font-medium">campusdeck.admissions@gmail.com</span></p>
           <div class="space-y-3 text-sm">
             <div>
               <label class="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
@@ -182,7 +155,6 @@
           </div>
         </div>
 
-        <!-- Matched Colleges List -->
         <div class="lg:col-span-2 space-y-4">
           <div class="bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 text-xs text-indigo-800 flex items-center justify-between gap-2">
             <span>Showing Indore colleges evaluated against your <strong>12th %</strong>, <strong>Category</strong>, and <strong>MP Domicile</strong>.</span>
@@ -239,7 +211,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-slate-900" id="col-dash-name">College Dashboard</h2>
-          <p class="text-sm text-slate-500">Isolated view — students and other colleges cannot see this dashboard.</p>
+          <p class="text-sm text-slate-500">Isolated partner view — only your college's inquiries and cutoffs are shown.</p>
         </div>
         <div class="flex gap-2 bg-white border border-slate-200 p-1 rounded-xl">
           <button onclick="switchCollegeTab('applicants')" id="col-tab-applicants" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white">Applicants & Criteria</button>
@@ -247,10 +219,8 @@
         </div>
       </div>
 
-      <!-- College KPIs -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="col-kpis"></div>
 
-      <!-- College Applicants Panel -->
       <div id="college-panel-applicants" class="grid lg:grid-cols-3 gap-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-fit space-y-4">
           <h3 class="font-bold text-slate-900">Admission Cutoff Criteria</h3>
@@ -312,7 +282,6 @@
         </div>
       </div>
 
-      <!-- College Post Event Panel -->
       <div id="college-panel-post-event" class="hidden max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <h3 class="font-bold text-lg text-slate-900">Publish Open Event Across All Students</h3>
         <p class="text-xs text-slate-500">Post your college fest, open campus interview, sports meet, expo, or workshop. It appears immediately on the Student Events tab.</p>
@@ -384,13 +353,26 @@
 
   <footer class="border-t border-slate-200 bg-white mt-10">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-      <span>CampusDeck (Indore Edition) · Interactive Prototype (data stored in browser localStorage)</span>
-      <span>Contact: <strong class="text-slate-700">campusdeck.admissions@gmail.com</strong></span>
+      <span>CampusDeck (Indore Edition) · Student Admissions & Campus Life</span>
+      <div class="flex items-center gap-4">
+        <span>Inquiries: <strong class="text-slate-700">campusdeck.admissions@gmail.com</strong></span>
+        <button onclick="openLoginModal()" class="text-slate-400 hover:text-indigo-600 underline">Partner / Admin Login</button>
+      </div>
     </div>
   </footer>
 
   <script>
-    const STORAGE_KEY = 'campusdeck_indore_v2';
+    const STORAGE_KEY = 'campusdeck_indore_v3';
+
+    // Credentials for role separation (replace with Supabase/Firebase auth when moving off GitHub Pages)
+    const ADMIN_AUTH = { email: 'campusdeck.admissions@gmail.com', pass: 'admin2026' };
+    const COLLEGE_AUTH = {
+      'admissions@sgsits.ac.in': { collegeId: 'sgsits', pass: 'sgsits123' },
+      'admission@acropolis.in': { collegeId: 'acropolis', pass: 'acropolis123' },
+      'admissions@medicaps.ac.in': { collegeId: 'medicaps', pass: 'medicaps123' },
+      'admissions@ipsacademy.org': { collegeId: 'ips', pass: 'ips123' },
+      'admissions@piemr.edu.in': { collegeId: 'piemr', pass: 'piemr123' }
+    };
 
     const DEFAULT_STATE = {
       studentProfile: {
@@ -422,8 +404,8 @@
     };
 
     let state = loadState();
-    let currentRole = null;
-    let currentCollegeId = 'medicaps';
+    let sessionRole = 'student'; // 'student' | 'college' | 'admin'
+    let sessionCollegeId = null;
 
     function loadState() {
       try {
@@ -456,47 +438,101 @@
     }
 
     function init() {
-      const sel = document.getElementById('login-college-select');
-      sel.innerHTML = state.colleges.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-      showView('login');
+      document.getElementById('admin-college-jump').innerHTML =
+        state.colleges.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      loadStudentForm();
+      renderStudentView();
+      renderView('student');
     }
 
-    function showView(viewName) {
-      ['login', 'student', 'college', 'admin'].forEach(v => {
+    function renderView(viewName) {
+      ['student', 'college', 'admin'].forEach(v => {
         document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
       });
+
+      const switcher = document.getElementById('admin-switcher-bar');
+      switcher.classList.toggle('hidden', sessionRole !== 'admin');
+
       const navArea = document.getElementById('nav-user-area');
-      if (viewName === 'login') {
-        navArea.innerHTML = `<span class="text-xs text-slate-500 hidden sm:inline">Single Sign-On Demo</span>`;
-      } else {
-        const label = viewName === 'student' ? 'Student' : viewName === 'college' ? state.colleges.find(c => c.id === currentCollegeId)?.name : 'Admin Desk';
+      if (sessionRole === 'student') {
+        navArea.innerHTML = `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Student Portal</span>`;
+      } else if (sessionRole === 'college') {
+        const colName = state.colleges.find(c => c.id === sessionCollegeId)?.name || 'College';
         navArea.innerHTML = `
-          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${label}</span>
-          <button onclick="logout()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Log out</button>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">${colName}</span>
+          <button onclick="logoutToStudent()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Log out</button>
+        `;
+      } else if (sessionRole === 'admin') {
+        navArea.innerHTML = `
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Admin Desk</span>
+          <button onclick="logoutToStudent()" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">Log out</button>
         `;
       }
     }
 
-    function loginAs(role) {
-      currentRole = role;
-      if (role === 'student') {
-        loadStudentForm();
-        renderStudentView();
-        showView('student');
-      } else if (role === 'college') {
-        currentCollegeId = document.getElementById('login-college-select').value;
+    function openLoginModal() {
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-email').value = '';
+      document.getElementById('auth-pass').value = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    function handlePartnerLogin() {
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const pass = document.getElementById('auth-pass').value;
+      const err = document.getElementById('auth-error');
+
+      if (email === ADMIN_AUTH.email && pass === ADMIN_AUTH.pass) {
+        sessionRole = 'admin';
+        sessionCollegeId = null;
+        closeLoginModal();
+        renderAdminDashboard();
+        renderView('admin');
+        toast('Welcome back, Admin. All 3 views unlocked.');
+        return;
+      }
+
+      if (COLLEGE_AUTH[email] && COLLEGE_AUTH[email].pass === pass) {
+        sessionRole = 'college';
+        sessionCollegeId = COLLEGE_AUTH[email].collegeId;
+        closeLoginModal();
         loadCollegeForm();
         renderCollegeDashboard();
-        showView('college');
-      } else if (role === 'admin') {
+        renderView('college');
+        toast('Signed in to your isolated College Dashboard.');
+        return;
+      }
+
+      err.textContent = 'Invalid email or passcode. Please check with CampusDeck Admin.';
+      err.classList.remove('hidden');
+    }
+
+    function adminSwitchTo(target) {
+      if (sessionRole !== 'admin') return;
+      if (target === 'admin') {
         renderAdminDashboard();
-        showView('admin');
+        renderView('admin');
+      } else if (target === 'student') {
+        renderStudentView();
+        renderView('student');
+      } else if (target === 'college') {
+        sessionCollegeId = document.getElementById('admin-college-jump').value;
+        loadCollegeForm();
+        renderCollegeDashboard();
+        renderView('college');
       }
     }
 
-    function logout() {
-      currentRole = null;
-      showView('login');
+    function logoutToStudent() {
+      sessionRole = 'student';
+      sessionCollegeId = null;
+      renderStudentView();
+      renderView('student');
+      toast('Signed out.');
     }
 
     // STUDENT
@@ -504,11 +540,9 @@
       ['admissions', 'events', 'essentials'].forEach(t => {
         document.getElementById('student-panel-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('st-tab-' + t);
-        if (t === tab) {
-          btn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white';
-        } else {
-          btn.className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100';
-        }
+        btn.className = t === tab
+          ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-indigo-600 text-white'
+          : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100';
       });
     }
 
@@ -543,11 +577,8 @@
     function applyToCollege(collegeId) {
       const p = state.studentProfile;
       const already = state.applications.some(a => a.collegeId === collegeId && a.email === p.email);
-      if (already) {
-        toast('You already applied to this college.');
-        return;
-      }
-      const newApp = {
+      if (already) { toast('You already applied to this college.'); return; }
+      state.applications.unshift({
         id: 'INQ-' + Math.floor(100 + Math.random() * 900),
         date: new Date().toISOString().slice(0, 10),
         collegeId,
@@ -559,28 +590,25 @@
         course: p.course,
         phone: p.phone,
         email: p.email
-      };
-      state.applications.unshift(newApp);
+      });
       saveState();
       renderStudentView();
-      toast('Inquiry logged for campusdeck.admissions@gmail.com!');
+      toast('Inquiry submitted to CampusDeck Admissions Desk!');
     }
 
     function bookEvent(evId) {
-      const qtyInput = document.getElementById('qty-' + evId);
-      const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      const qty = Math.max(1, parseInt(document.getElementById('qty-' + evId).value, 10) || 1);
       const ev = state.events.find(e => e.id === evId);
       if (!ev) return;
       const subtotal = ev.price * qty;
       const discount = qty >= 5 && ev.price > 0 ? Math.round(subtotal * 0.1) : 0;
-      const total = subtotal - discount;
-      toast(`Booked ${qty} pass(es) for ${ev.title} — Total: ₹${total}${discount ? ' (10% group discount applied!)' : ''}`);
+      toast(`Booked ${qty} pass(es) for ${ev.title} — Total: ₹${subtotal - discount}${discount ? ' (10% group discount applied!)' : ''}`);
     }
 
     function renderStudentView() {
       const p = state.studentProfile;
       let matchCount = 0;
-      const colHtml = state.colleges.map(c => {
+      document.getElementById('student-colleges-list').innerHTML = state.colleges.map(c => {
         const res = isEligible(c, p);
         if (res.eligible) matchCount++;
         const applied = state.applications.some(a => a.collegeId === c.id && a.email === p.email);
@@ -607,10 +635,9 @@
           </div>
         `;
       }).join('');
-      document.getElementById('student-colleges-list').innerHTML = colHtml;
       document.getElementById('student-match-count').textContent = `${matchCount} of ${state.colleges.length} Matched`;
 
-      const evHtml = state.events.map(ev => `
+      document.getElementById('student-events-list').innerHTML = state.events.map(ev => `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -629,22 +656,20 @@
           </div>
         </div>
       `).join('');
-      document.getElementById('student-events-list').innerHTML = evHtml;
     }
 
     // COLLEGE
     function switchCollegeTab(tab) {
       ['applicants', 'post-event'].forEach(t => {
         document.getElementById('college-panel-' + t).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('col-tab-' + t);
-        btn.className = t === tab
+        document.getElementById('col-tab-' + t).className = t === tab
           ? 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 text-white'
           : 'px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100';
       });
     }
 
     function loadCollegeForm() {
-      const c = state.colleges.find(x => x.id === currentCollegeId);
+      const c = state.colleges.find(x => x.id === sessionCollegeId);
       document.getElementById('col-dash-name').textContent = c.name + ' Dashboard';
       document.getElementById('col-seats').value = c.seats;
       document.getElementById('col-cut-gen').value = c.cutoffs.General;
@@ -654,7 +679,7 @@
     }
 
     function saveCollegeCriteria() {
-      const c = state.colleges.find(x => x.id === currentCollegeId);
+      const c = state.colleges.find(x => x.id === sessionCollegeId);
       c.seats = parseInt(document.getElementById('col-seats').value, 10) || c.seats;
       c.cutoffs.General = parseFloat(document.getElementById('col-cut-gen').value) || 0;
       c.cutoffs.OBC = parseFloat(document.getElementById('col-cut-obc').value) || 0;
@@ -666,8 +691,8 @@
     }
 
     function renderCollegeDashboard() {
-      const c = state.colleges.find(x => x.id === currentCollegeId);
-      const apps = state.applications.filter(a => a.collegeId === currentCollegeId);
+      const c = state.colleges.find(x => x.id === sessionCollegeId);
+      const apps = state.applications.filter(a => a.collegeId === sessionCollegeId);
       const catFilter = document.getElementById('col-filter-cat').value;
       const filtered = catFilter === 'ALL' ? apps : apps.filter(a => a.category === catFilter);
       const matchedCount = apps.filter(a => isEligible(c, a).eligible).length;
@@ -700,7 +725,7 @@
     }
 
     function publishEvent() {
-      const c = state.colleges.find(x => x.id === currentCollegeId);
+      const c = state.colleges.find(x => x.id === sessionCollegeId);
       const title = document.getElementById('ev-title').value.trim();
       if (!title) { toast('Please enter an event title.'); return; }
       state.events.unshift({
@@ -722,11 +747,7 @@
       const a = state.applications.find(x => x.id === appId);
       const c = state.colleges.find(x => x.id === a.collegeId);
       const text = `To: ${c.email}\nSubject: New Student Inquiry: ${a.course} (${a.score}%, ${a.category}) – CampusDeck Indore\n\nHello ${c.name} Admissions Team,\n\nYou have received a new student inquiry via CampusDeck Indore.\n\nStudent: ${a.studentName}\n12th Score: ${a.score}%\nCategory: ${a.category} | Gender: ${a.gender} | MP Domicile: ${a.domicile}\nCourse: ${a.course}\nPhone: ${a.phone}\nEmail: ${a.email}\n\nBest regards,\nCampusDeck Admissions Desk\ncampusdeck.admissions@gmail.com`;
-      navigator.clipboard.writeText(text).then(() => {
-        toast('Copied clean forwarding email for Gmail!');
-      }).catch(() => {
-        toast('Copy failed — please copy manually.');
-      });
+      navigator.clipboard.writeText(text).then(() => toast('Copied clean forwarding email for Gmail!'));
     }
 
     function renderAdminDashboard() {
@@ -737,8 +758,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4"><p class="text-xs text-slate-500">Inbox</p><p class="text-xs font-semibold mt-2 break-all text-slate-700">campusdeck.admissions@gmail.com</p></div>
       `;
 
-      const tbody = document.getElementById('admin-inquiries-table');
-      tbody.innerHTML = state.applications.map(a => {
+      document.getElementById('admin-inquiries-table').innerHTML = state.applications.map(a => {
         const c = state.colleges.find(x => x.id === a.collegeId);
         const res = isEligible(c, a);
         return `
